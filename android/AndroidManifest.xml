@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WordSplitter for Android: the page of the browser version in a window of
+     its own. It needs no permission: files come and go through the system's
+     own file picker. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.nurichter.wordsplitter">
+
+    <application
+        android:label="WordSplitter"
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:theme="@style/Window">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode|density">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

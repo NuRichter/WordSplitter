@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.nurichter.WordSplitter</id>
+  <name>WordSplitter</name>
+  <summary>Split one Word document into two files at the page you choose</summary>
+  <summary xml:lang="id">Pisahkan satu dokumen Word menjadi dua file di halaman yang Anda pilih</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.nurichter">
+    <name>Ibnu Khoirul Anwar (NuRichter)</name>
+  </developer>
+  <description>
+    <p>
+      WordSplitter cuts a .docx document in two at a page boundary. Headers,
+      footers, page numbering, tables, pictures, footnotes and tracked changes
+      stay as they were. The original file is only read, and nothing leaves
+      the computer.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.nurichter.WordSplitter.desktop</launchable>
+  <url type="homepage">https://github.com/NuRichter/WordSplitter</url>
+  <url type="bugtracker">https://github.com/NuRichter/WordSplitter/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/NuRichter/WordSplitter/main/docs/screenshot-en-dark.png</image>
+      <caption>Choosing where the document is cut</caption>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1" />
+  <releases>
+    <release version="3.0.0" date="2026-12-12">
+      <description>
+        <p>Rewritten in Rust. Runs on Windows, macOS, Linux and Android, and in any browser.</p>
+      </description>
+    </release>
+  </releases>
+</component>

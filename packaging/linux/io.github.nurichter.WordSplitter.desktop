@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=WordSplitter
+GenericName=Word document splitter
+Comment=Split one Word document into two files at the page you choose
+Comment[id]=Pisahkan satu dokumen Word menjadi dua file di halaman yang Anda pilih
+Exec=wordsplitter
+Icon=io.github.nurichter.WordSplitter
+Terminal=false
+Categories=Office;WordProcessor;
+Keywords=docx;Word;split;pages;pisah;halaman;
+StartupNotify=false

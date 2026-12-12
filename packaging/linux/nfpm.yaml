@@ -1,0 +1,42 @@
+# Packages for Debian and Ubuntu (.deb), Fedora and openSUSE (.rpm) and Arch
+# Linux (.pkg.tar.zst). The workflow fills in @VERSION@, @ARCH@ (amd64 or
+# arm64) and @BINARY@, the static program for that processor.
+name: wordsplitter
+version: "@VERSION@"
+release: 1
+arch: "@ARCH@"
+platform: linux
+section: text
+priority: optional
+maintainer: Ibnu Khoirul Anwar (NuRichter) <143461479+NuRichter@users.noreply.github.com>
+vendor: NuRichter
+homepage: https://github.com/NuRichter/WordSplitter
+license: MIT
+description: |
+  Split one Word document into two files at the page you choose.
+  WordSplitter cuts a .docx document at a page boundary and keeps headers,
+  footers, page numbering, tables, pictures, footnotes and tracked changes.
+  The window is shown by an installed web browser.
+contents:
+  - src: "@BINARY@"
+    dst: /usr/bin/wordsplitter
+    file_info:
+      mode: 0755
+  - src: packaging/linux/io.github.nurichter.WordSplitter.desktop
+    dst: /usr/share/applications/io.github.nurichter.WordSplitter.desktop
+  - src: packaging/linux/io.github.nurichter.WordSplitter.metainfo.xml
+    dst: /usr/share/metainfo/io.github.nurichter.WordSplitter.metainfo.xml
+  - src: assets/wordsplitter.png
+    dst: /usr/share/icons/hicolor/256x256/apps/io.github.nurichter.WordSplitter.png
+  - src: assets/icon-512.png
+    dst: /usr/share/icons/hicolor/512x512/apps/io.github.nurichter.WordSplitter.png
+  - src: LICENSE
+    dst: /usr/share/licenses/wordsplitter/LICENSE
+overrides:
+  deb:
+    recommends:
+      - xdg-utils
+      - zenity | kdialog
+  rpm:
+    recommends:
+      - xdg-utils

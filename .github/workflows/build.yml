@@ -1,0 +1,243 @@
+# Builds, tests and packages WordSplitter for every system it supports.
+#
+# Every push and pull request builds all packages and tries each one the way
+# people use it. A pushed tag such as 3.0.0 also prepares a draft release with
+# all packages; nothing is public until the owner publishes it.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["[0-9]*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add aarch64-pc-windows-msvc i686-pc-windows-msvc
+      - run: cargo test --locked
+      - name: Build for x64, ARM64 and 32-bit Windows
+        run: |
+          mkdir out
+          for target in x86_64 aarch64 i686; do
+            cargo build --locked --release --target $target-pc-windows-msvc
+            cp target/$target-pc-windows-msvc/release/WordSplitter.exe out/WordSplitter-$target.exe
+          done
+      - run: sh packaging/smoke.sh out/WordSplitter-x86_64.exe
+      - run: sh packaging/smoke.sh out/WordSplitter-i686.exe
+      - uses: actions/upload-artifact@v7
+        with: { name: windows, path: out }
+
+  windows-arm:
+    needs: windows
+    runs-on: windows-11-arm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: windows, path: out }
+      - run: sh packaging/smoke.sh out/WordSplitter-aarch64.exe
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - name: Build static programs
+        run: |
+          mkdir -p out bin
+          for cpu in x86_64 aarch64; do
+            cargo build --locked --release --target $cpu-unknown-linux-musl
+            cp target/$cpu-unknown-linux-musl/release/WordSplitter bin/WordSplitter-$cpu
+          done
+      - run: sh packaging/smoke.sh bin/WordSplitter-x86_64
+      - name: Install nfpm
+        run: |
+          base=https://github.com/goreleaser/nfpm/releases/download/v2.49.2
+          curl -fsSLO "$base/nfpm_2.49.2_Linux_x86_64.tar.gz"
+          curl -fsSLO "$base/checksums.txt"
+          sha256sum --check --ignore-missing checksums.txt
+          tar -xzf nfpm_2.49.2_Linux_x86_64.tar.gz nfpm
+      - name: Make the packages
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          bin/WordSplitter-x86_64 --web out/WordSplitter.html
+          for pair in x86_64:amd64 aarch64:arm64; do
+            cpu=${pair%:*} arch=${pair#*:}
+            tar -czf out/WordSplitter-linux-$cpu.tar.gz -C bin --transform "s/-$cpu//" WordSplitter-$cpu
+            sed -e "s|@VERSION@|$version|" -e "s|@ARCH@|$arch|" -e "s|@BINARY@|bin/WordSplitter-$cpu|" \
+              packaging/linux/nfpm.yaml > nfpm-$arch.yaml
+            ./nfpm package --config nfpm-$arch.yaml --packager deb --target out/WordSplitter-linux-$arch.deb
+            ./nfpm package --config nfpm-$arch.yaml --packager rpm --target out/WordSplitter-linux-$cpu.rpm
+            ./nfpm package --config nfpm-$arch.yaml --packager archlinux --target out/WordSplitter-linux-$cpu.pkg.tar.zst
+          done
+          ls -l out
+      - name: Check the desktop entry and the AppStream data
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq desktop-file-utils appstream
+          desktop-file-validate packaging/linux/*.desktop
+          appstreamcli validate --no-net packaging/linux/*.metainfo.xml
+      - name: Install each package on its distribution
+        run: |
+          try() {
+            echo "::group::$1"
+            docker run --rm -v "$PWD:/w" -w /w "$1" sh -c "$2 && sh packaging/smoke.sh wordsplitter"
+            echo "::endgroup::"
+          }
+          try debian:stable "dpkg -i out/WordSplitter-linux-amd64.deb"
+          try ubuntu:24.04 "dpkg -i out/WordSplitter-linux-amd64.deb"
+          try fedora:latest "rpm -i out/WordSplitter-linux-x86_64.rpm"
+          try opensuse/tumbleweed "rpm -i out/WordSplitter-linux-x86_64.rpm"
+          try archlinux:latest "pacman -U --noconfirm out/WordSplitter-linux-x86_64.pkg.tar.zst"
+          try alpine:latest "tar -xzf out/WordSplitter-linux-x86_64.tar.gz -C /usr/local/bin && ln -s WordSplitter /usr/local/bin/wordsplitter"
+      - uses: actions/upload-artifact@v7
+        with: { name: linux, path: out }
+
+  linux-arm:
+    needs: linux
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: linux, path: out }
+      - name: Install each package on its distribution
+        run: |
+          try() {
+            echo "::group::$1"
+            docker run --rm -v "$PWD:/w" -w /w "$1" sh -c "$2 && sh packaging/smoke.sh wordsplitter"
+            echo "::endgroup::"
+          }
+          try debian:stable "dpkg -i out/WordSplitter-linux-arm64.deb"
+          try fedora:latest "rpm -i out/WordSplitter-linux-aarch64.rpm"
+          try alpine:latest "tar -xzf out/WordSplitter-linux-aarch64.tar.gz -C /usr/local/bin && ln -s WordSplitter /usr/local/bin/wordsplitter"
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - run: cargo test --locked
+      - run: cargo build --locked --release --target x86_64-apple-darwin
+      - run: cargo build --locked --release --target aarch64-apple-darwin
+      - name: Make the application and the disk image
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          contents=disk/WordSplitter.app/Contents
+          mkdir -p "$contents/MacOS" "$contents/Resources" icon.iconset out
+          lipo -create -output "$contents/MacOS/WordSplitter" \
+            target/x86_64-apple-darwin/release/WordSplitter \
+            target/aarch64-apple-darwin/release/WordSplitter
+          lipo -info "$contents/MacOS/WordSplitter" | grep -q "x86_64 arm64"
+          for size in 16 32 128 256; do
+            sips -z $size $size assets/icon-512.png --out "icon.iconset/icon_${size}x${size}.png"
+            sips -z $((size * 2)) $((size * 2)) assets/icon-512.png --out "icon.iconset/icon_${size}x${size}@2x.png"
+          done
+          cp assets/icon-512.png icon.iconset/icon_512x512.png
+          iconutil -c icns -o "$contents/Resources/WordSplitter.icns" icon.iconset
+          sed "s/VERSION/$version/" assets/Info.plist > "$contents/Info.plist"
+          plutil -lint "$contents/Info.plist"
+          codesign --force --sign - disk/WordSplitter.app
+          ln -s /Applications disk/Applications
+          hdiutil create -volname WordSplitter -srcfolder disk -format UDZO -ov out/WordSplitter.dmg
+      - name: Try the program from the disk image
+        run: |
+          hdiutil attach out/WordSplitter.dmg -mountpoint /Volumes/WordSplitter -nobrowse
+          sh packaging/smoke.sh /Volumes/WordSplitter/WordSplitter.app/Contents/MacOS/WordSplitter
+          hdiutil detach /Volumes/WordSplitter
+      - uses: actions/upload-artifact@v7
+        with: { name: macos, path: out }
+
+  android:
+    needs: linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: linux, path: linux }
+      - name: Build the app
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            export ANDROID_KEYSTORE="$RUNNER_TEMP/release.jks"
+          else
+            echo "::warning::No signing key in the secrets. This APK cannot update one built before."
+          fi
+          mkdir out
+          sh android/build.sh linux/WordSplitter.html out/WordSplitter.apk
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start the app in an emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          script: sh packaging/android-smoke.sh out/WordSplitter.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: out }
+
+  # A pushed tag gives a draft. Nothing is public until the owner publishes it.
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [windows, windows-arm, linux, linux-arm, macos, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { path: built }
+      - name: Name the files and draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if [ "$TAG" != "$version" ]; then
+            echo "::error::Tag $TAG does not match version $version in Cargo.toml"
+            exit 1
+          fi
+          mkdir release
+          name() { cp "$1" "release/WordSplitter-$version-$2"; }
+          name built/windows/WordSplitter-x86_64.exe windows-x64.exe
+          name built/windows/WordSplitter-aarch64.exe windows-arm64.exe
+          name built/windows/WordSplitter-i686.exe windows-x86.exe
+          name built/macos/WordSplitter.dmg macos.dmg
+          name built/android/WordSplitter.apk android.apk
+          for file in built/linux/WordSplitter-linux-*; do
+            name "$file" "${file#built/linux/WordSplitter-}"
+          done
+          cp built/linux/WordSplitter.html "release/WordSplitter-$version.html"
+          cd release
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          sed "s/@VERSION@/$version/g" ../packaging/release-notes.md > ../notes.md
+          gh release create "$TAG" * --draft --repo "$GITHUB_REPOSITORY" \
+            --title "WordSplitter Version $TAG" --notes-file ../notes.md

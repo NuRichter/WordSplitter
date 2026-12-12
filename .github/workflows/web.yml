@@ -1,0 +1,53 @@
+# Publishes the browser version as an app that can be installed from a web
+# address, for iPhone, iPad and any other device. It runs when the owner
+# publishes a release, and uses the page of that release.
+#
+# Once: Settings → Pages → Source: GitHub Actions.
+
+name: Web app
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release whose page is published
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/configure-pages@v6
+      - name: Put the site together
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          mkdir site
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "WordSplitter-*.html" --output site/index.html
+          cp web/site/* site/
+          cp assets/icon-192.png assets/icon-512.png assets/icon-maskable-512.png assets/apple-touch-icon.png site/
+          ls -l site
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deployment
+        uses: actions/deploy-pages@v5
