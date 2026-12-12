@@ -65,7 +65,7 @@ Semua file ada di halaman [Releases](https://github.com/NuRichter/WordSplitter/r
 | Windows 10, 32-bit | `WordSplitter-3.0.0-windows-x86.exe` | Klik dua kali. Tidak perlu dipasang |
 | macOS 11 atau lebih baru, Intel dan Apple Silicon | `WordSplitter-3.0.0-macos.dmg` | Buka, lalu seret WordSplitter ke folder *Applications* |
 | Debian, Ubuntu, Linux Mint, Pop!_OS, elementary OS, Zorin OS, Raspberry Pi OS 64-bit | `WordSplitter-3.0.0-linux-amd64.deb` atau `-linux-arm64.deb` | `sudo apt install ./WordSplitter-3.0.0-linux-amd64.deb` |
-| Fedora, Red Hat, Rocky Linux, AlmaLinux, openSUSE | `WordSplitter-3.0.0-linux-x86_64.rpm` atau `-linux-aarch64.rpm` | `sudo dnf install ./WordSplitter-3.0.0-linux-x86_64.rpm`, di openSUSE `sudo zypper install` |
+| Fedora, Red Hat, Rocky Linux, AlmaLinux, openSUSE | `WordSplitter-3.0.0-linux-x86_64.rpm` atau `-linux-aarch64.rpm` | `sudo dnf install ./WordSplitter-3.0.0-linux-x86_64.rpm`, di openSUSE `sudo zypper install --allow-unsigned-rpm ./WordSplitter-3.0.0-linux-x86_64.rpm` |
 | Arch Linux, Manjaro, EndeavourOS | `WordSplitter-3.0.0-linux-x86_64.pkg.tar.zst` atau `-linux-aarch64.pkg.tar.zst` | `sudo pacman -U ./WordSplitter-3.0.0-linux-x86_64.pkg.tar.zst` |
 | Linux lain: Alpine, Void, NixOS, Gentoo, Slackware, dan seterusnya | `WordSplitter-3.0.0-linux-x86_64.tar.gz` atau `-linux-aarch64.tar.gz` | Ekstrak, lalu jalankan `./WordSplitter` |
 | Android 8 atau lebih baru, juga Chromebook | `WordSplitter-3.0.0-android.apk` | Buka file itu, lalu izinkan pemasangan dari sumber tersebut |

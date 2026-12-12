@@ -106,8 +106,10 @@ jobs:
           }
           try debian:stable "dpkg -i out/WordSplitter-linux-amd64.deb"
           try ubuntu:24.04 "dpkg -i out/WordSplitter-linux-amd64.deb"
-          try fedora:latest "rpm -i out/WordSplitter-linux-x86_64.rpm"
-          try opensuse/tumbleweed "rpm -i out/WordSplitter-linux-x86_64.rpm"
+          # The packages carry no GPG signature, so they are installed the way
+          # the README tells people to.
+          try fedora:latest "dnf install -y ./out/WordSplitter-linux-x86_64.rpm"
+          try opensuse/tumbleweed "zypper --non-interactive install --allow-unsigned-rpm ./out/WordSplitter-linux-x86_64.rpm"
           try archlinux:latest "pacman -U --noconfirm out/WordSplitter-linux-x86_64.pkg.tar.zst"
           try alpine:latest "tar -xzf out/WordSplitter-linux-x86_64.tar.gz -C /usr/local/bin && ln -s WordSplitter /usr/local/bin/wordsplitter"
       - uses: actions/upload-artifact@v7
@@ -128,7 +130,7 @@ jobs:
             echo "::endgroup::"
           }
           try debian:stable "dpkg -i out/WordSplitter-linux-arm64.deb"
-          try fedora:latest "rpm -i out/WordSplitter-linux-aarch64.rpm"
+          try fedora:latest "dnf install -y ./out/WordSplitter-linux-aarch64.rpm"
           try alpine:latest "tar -xzf out/WordSplitter-linux-aarch64.tar.gz -C /usr/local/bin && ln -s WordSplitter /usr/local/bin/wordsplitter"
 
   macos:
