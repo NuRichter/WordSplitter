@@ -1,89 +1,114 @@
-# Test Plan WordSplitter 2.0
+# Test Plan WordSplitter 3.0
 
 Pengujian dibagi menjadi tiga lapis.
 
-1. **Pengujian otomatis** di `tests/`. Sebagian besar berjalan di mana saja; pengujian yang memakai Microsoft Word asli dilewati otomatis bila Word tidak ada.
-2. **Laboratorium skenario** dengan Microsoft Word asli, yang dipakai untuk membuktikan cacat versi 1.0 dan menguji metode potong versi 2.0 sebelum diterapkan.
-3. **Pemeriksaan manual** pada Windows untuk hal yang hanya bisa dinilai manusia: tampilan, bahasa, dan rasa pakai.
+1. **Pengujian otomatis** di `core/tests`, `app/tests`, dan di dalam kode. Semuanya berjalan di Windows, macOS, dan Linux. Bila Microsoft Word terpasang, Word ikut menghitung halaman hasil.
+2. **Pemeriksaan dengan Microsoft Word asli** pada dokumen yang sengaja dibuat sulit.
+3. **Pemeriksaan manual** untuk hal yang hanya bisa dinilai manusia: tampilan, bahasa, dan rasa pakai.
 
 ---
 
 ## A. Pengujian otomatis
 
-```bat
-py -3 -m unittest discover -s tests -v
-set WS_SKIP_WORD=1 & py -3 -m unittest discover -s tests     (tanpa Word)
+```
+cargo test
 ```
 
-`build.bat` menjalankan seluruh pengujian dan menghentikan build bila ada yang gagal. Hasil terakhir: **93 pengujian, semuanya lulus**, termasuk dua pengujian Word asli. Suite juga lulus dengan `-W error::ResourceWarning`.
+`build.bat` (Windows) dan `sh build.sh` (macOS, Linux, BSD) menjalankan seluruh pengujian, lalu menaruh program dan `WordSplitter.html` di folder `dist`. Build berhenti bila ada pengujian yang gagal.
+
+Hasil terakhir: **50 pengujian, semuanya lulus** pada Windows 11 dengan Word 16.
+
+Selain itu mesin pemotong diuji dengan 100.000 dokumen acak, sebagian sengaja dirusak: tidak ada yang membuat program berhenti, dan pada setiap potongan teks File 1 ditambah File 2 sama dengan dokumen asli. Dokumen dengan 200.000 elemen bersarang ditolak dengan pesan, bukan membuat program berhenti.
 
 | Berkas | Cakupan utama |
 |---|---|
-| `test_core.py` | Angka halaman (termasuk digit Arab, Persia, Devanagari, dan angka lebar); rencana potong untuk **semua** pasangan A/B pada dokumen 2–39 halaman tanpa bagian kosong; aturan nama file Windows (karakter terlarang, nama cadangan termasuk `con.backup`, akhiran titik/spasi, karakter kontrol, panjang); path terlalu panjang untuk Word; pemeriksaan paket `.docx` (kosong, bukan ZIP, terenkripsi/`.doc` lama, entri hilang, arsip terpotong, CRC rusak); salin atomik tanpa sisa file; sidik jari file |
-| `test_engine.py` | Alur dengan sesi Word simulasi: analisis tidak pernah membuka file asli; File 1 + File 2 = dokumen asli; urutan A/B terbalik; aturan titik tengah; tanpa sisa file sementara; perubahan file setelah analisis; pergeseran jumlah halaman; file tujuan sudah ada dengan dan tanpa izin timpa; kegagalan membentuk Part 2; verifikasi gagal saat opsi hapus aktif (file asli tetap ada); penghapusan diam-diam yang gagal; **kegagalan commit di tengah dengan pemulihan file lama**; hapus permanen di drive tanpa Recycle Bin; Recycle Bin berhasil dan gagal; peringatan pergeseran tata letak dan *field* yang diubah; pembatalan; urutan kejadian kemajuan |
-| `test_i18n.py` | 30 bahasa dengan berkas lengkap; kunci sama persis; *placeholder* sama dengan bahasa Inggris; semua string bisa dirender; string RTL tanpa tanda kurung dan tanpa rentang angka bertanda hubung; nama default dan nama sampel valid sebagai nama file; label diterjemahkan di dalam pesan; format ukuran per bahasa; pemetaan tag bahasa Windows |
-| `test_gui.py` | Jendela dibangun dalam 30 bahasa × 2 tema; pratinjau mengikuti isian halaman; status kontrol; ganti bahasa mempertahankan nama yang diketik pengguna; tema tersimpan; **tidak ada timer saat idle**; **proses jendela tidak memuat pywin32/COM**; kesalahan input tampil sebagai dialog; mode ringkas muat di layar 1366×768 |
-| `test_worker.py` | Protokol worker lewat proses sungguhan; dokumen tidak valid ditolak sebelum Word dijalankan; dengan Word asli: dokumen latihan tepat 12 halaman dan terbelah 6/6; pembatalan di tengah pemisahan tidak meninggalkan file atau proses Word |
+| `core/src` (9) | Angka halaman dalam berbagai digit, aturan titik tengah, aturan nama file, pembacaan XML |
+| `core/tests/cut.rs` (17) | File 1 + File 2 = dokumen asli di setiap titik potong; *section*, *header* warisan, baris judul tabel, *field*, *bookmark*, revisi, *page break* di ujung File 1 |
+| `core/tests/pages.rs` (12) | Letak halaman dari tanda Word dan dari tanda yang tersimpan, termasuk baris tabel panjang dan halaman yang diawali paragraf kosong; dokumen di `samples/` |
+| `core/tests/locales.rs` (3) | 30 bahasa lengkap, kunci yang dipakai sama dengan kunci yang ada, setiap bahasa muncul di menu |
+| `app/src` (8) | Simpan dua file atau tidak sama sekali, pemulihan file lama, izin timpa, penolakan file yang tidak bisa dipotong, setelan |
+| `app/tests/round_trip.rs` (1) | Program sungguhan memisahkan dokumen di `samples/`; file asli tidak berubah; Word menghitung halaman kedua hasil |
 
 ---
 
-## B. Laboratorium skenario dengan Microsoft Word asli
+## B. Pemeriksaan dengan Microsoft Word asli
 
-Dokumen uji dibuat langsung oleh Word: teks mengalir (A), *page break* manual (B), tiga *section* portrait/landscape/portrait dengan *header* dan penomoran berbeda (C), tabel 150 baris dengan baris judul berulang (D), *Track Changes* aktif (E), daftar isi yang membentang dua halaman (H), dan dokumen besar 289 halaman.
+Diukur dengan Word 16 pada Windows 11. Kolom hasil berisi jumlah halaman File 1/File 2.
 
-### B.1 Bukti cacat versi 1.0 dan hasil versi 2.0
+### B.1 Skenario README
 
-Kolom "File 1/File 2" berisi jumlah halaman hasil dibanding jumlah yang seharusnya.
+| Dokumen | A\|B | Dengan Word | Tanpa Word | Pemeriksaan |
+|---|---|---|---|---|
+| 01 dasar | 6\|7 | 6/6 | 6/6 | – |
+| 01 dasar | 6\|8 | 7/5 | 7/5 | aturan titik tengah |
+| 02 skripsi | 3\|4 | 3/16 | 3/16 | romawi + "Bagian Awal" di File 1, "BAB 1" + "Isi Skripsi" di File 2 |
+| 02 skripsi | 9\|10 | 9/10 | 9/10 | *header* bab di File 2 |
+| 02 skripsi | 13\|14 | 13/6 | 13/6 | File 2 *landscape* |
+| 02 skripsi | 16\|17 | 16/3 | 16/3 | File 2 dibuka baris judul tabel |
+| 03 lacak perubahan | 4\|5 | 4/4 | 4/4 | 2 revisi asli tetap di File 1 |
 
-| Dokumen | A\|B | v1.0 | v2.0 |
-|---|---|---|---|
-| A teks mengalir | 6\|7 | 6/7 benar | 6/7 benar |
-| B *page break* | 6\|7 | **7**/6: halaman kosong di akhir File 1 | 6/6 |
-| B *page break* | 11\|12 | **12**/1 | 11/1 |
-| B *page break* | 1\|2 | – | 1/11 |
-| C *section* | 1\|2 | **2**/6, File 1 ber-*header* "BODY" | 1/6, *header* "FRONT", nomor romawi |
-| C *section* | 2\|3 | **3**/5, ada *section* kosong ber-*header* salah | 2/5 |
-| C *section* | 3\|4 | – | 3/4, *section* terakhir File 1 tetap *landscape* |
-| C *section* | 4\|5 | **5**/3 | 4/3 |
-| C *section* | 5\|6 | – | 5/2 |
-| D tabel | 3\|4 | **4**/3, baris judul hilang di File 2 | 3/3, baris judul ikut |
-| D tabel | 1\|2 | – | 1/5, baris judul ikut |
-| E *track changes* | 3\|4 | **4**/3, isi File 2 tersimpan sebagai revisi di File 1 | 3/3, 0 revisi bocor, setelan tetap aktif |
-| H daftar isi | 1\|2 | **gagal** `Cannot edit Range` | 1/11, daftar isi diubah jadi teks, ada peringatan |
-| H daftar isi | 5\|6 | – | 5/7 |
+### B.2 Dokumen sulit, dipotong di setiap halaman
 
-### B.2 Skenario README (dokumen di `samples/`)
+| Dokumen | Hasil |
+|---|---|
+| Teks mengalir, kolom, *Track Changes*, *page break* manual | Semua potongan tepat, dengan dan tanpa Word |
+| *Section* dengan halaman ganjil/genap | Tepat, kecuali halaman kosong yang disisipkan Word sendiri sebelum *section* genap |
+| Tabel panjang dan tabel bersarang | Tepat dengan Word; tanpa Word jumlah halaman tabel bersarang bisa meleset satu dan peringatan tampil |
+| Catatan kaki dan catatan akhir | Tepat; catatan akhir milik File 1 pindah ke akhir File 1 |
+| Tabel dengan sel yang digabung ke bawah, juga di dalam tabel lain | Tepat dengan Word |
+| Komentar dan balasannya, persamaan, gambar besar yang ditampilkan kecil, bentuk dan kotak teks, *field* nama file | Tepat; jumlah komentar, persamaan, gambar, bentuk, dan revisi File 1 + File 2 sama dengan aslinya, gambar tidak dikompresi ulang |
+| Disimpan dalam tampilan *Web Layout*, *Outline*, atau *Draft* | Tepat; Word diminta menata ulang sebagai tampilan cetak |
+| Dilindungi sebagai *read-only* atau formulir, ditandai *Final*, format *Strict*, mode kompatibilitas 2007, berisi *mail merge* | Tepat; perlindungan dan tanda *Final* tetap ada di kedua hasil. Formulir yang dikunci kata sandi dihitung dari posisi yang tersimpan |
+| 348 halaman | 174/174 |
 
-| Dokumen | A\|B | Hasil v2.0 | Pemeriksaan |
-|---|---|---|---|
-| 01 dasar | 6\|7 | 6/6 | – |
-| 01 dasar | 6\|8 | 7/5 | aturan titik tengah |
-| 02 skripsi | 3\|4 | 3/16 | romawi + "Bagian Awal" di File 1, "BAB 1" + "Isi Skripsi" di File 2 |
-| 02 skripsi | 9\|10 | 9/10 | *header* bab di File 2 |
-| 02 skripsi | 13\|14 | 13/6 | File 2 *landscape* |
-| 02 skripsi | 16\|17 | 16/3 | File 2 dibuka baris judul tabel, tanpa paragraf kosong |
-| 03 lacak perubahan | 4\|5 | 4/4 | 2 revisi asli tetap di File 1, setelan aktif |
+### B.3 Letak halaman tanpa Word
 
-### B.3 Ketahanan
+102 dokumen buatan Word dibandingkan dengan letak halaman menurut Word: 72 cocok di setiap halaman, 30 meleset dan semuanya disertai peringatan, 0 meleset tanpa peringatan. Yang meleset kebanyakan berisi tabel dengan sel yang digabung ke bawah.
+
+### B.4 Ketahanan
 
 | Skenario | Hasil |
 |---|---|
-| Dokumen rusak (XML terpotong) | Pesan `err.word_open` dalam 2 detik, tanpa *hang*, tanpa sisa Word |
-| Batal di tengah pemisahan dokumen 289 halaman | Berhenti dalam 0,04 detik; tidak ada file hasil, folder kerja, atau Word tersisa |
-| Batal tepat saat WINWORD.EXE baru muncul | Berhenti dalam 0,53 detik; Word tidak tertinggal |
-| Proses induk dibunuh saat worker berjalan | Worker menghentikan Word-nya sendiri; 0 Word tersisa |
-| Dokumen sedang terbuka dan diedit di Word lain | Analisis dan pemisahan berhasil |
-| Dialog modal Word ("File In Use", "caused a serious error") | Dideteksi *watchdog*, Word ditutup, pesan berisi judul dialog |
-| Exe *onefile* memanggil dirinya sebagai worker | Satu folder ekstraksi dipakai bersama, kemajuan pertama 0,07 detik setelah spawn |
+| Batal saat Word sedang bekerja | Berhenti dalam 0,1 detik; dokumen yang sama bisa langsung dibuka lagi |
+| WordSplitter dimatikan paksa saat Word bekerja | 0 proses Word tersisa setelah 1,5 detik |
+| Dokumen sedang terbuka dan disunting di Word lain | Versi yang terakhir disimpan terhitung dan terpisah dengan benar |
+| Dokumen berubah setelah dihitung | Pesan tampil, dokumen dihitung ulang |
+| File tujuan sudah ada | Ditolak tanpa izin, ditimpa hanya setelah dipilih |
+| Halaman dimuat ulang 300 kali berturut-turut | 0 gagal |
+| Alamat salah atau nama *host* asing | Ditolak dengan 404 |
+| Permintaan rusak, baris sepanjang 3 MB, 300 koneksi yang diputus di tengah | Ditolak atau diabaikan; program tetap melayani |
+| Dua jendela terbuka, satu ditutup | Program tetap berjalan; berhenti 5 detik setelah jendela terakhir ditutup |
+| Nama tujuan sudah dipakai sebuah folder | Ditolak dengan pesan; folder itu tidak disentuh |
+| File tujuan sedang dibuka program lain | Tidak ada yang disimpan; file lama tetap utuh |
+| Dokumen asli di drive `subst` | Masuk Recycle Bin, tidak terhapus permanen |
+| Dokumen latihan yang sudah diubah pemakai | Tidak ditimpa; dokumen latihan baru diberi nomor |
+| Nama file dengan huruf Arab, Tionghoa, emoji, `#`, dan `%20` | Terbaca dan tersimpan dengan benar |
 
-### B.4 Efisiensi
+### B.5 Sistem operasi
 
-| Pengukuran | v1.0 | v2.0 |
-|---|---|---|
-| Siklus CPU idle per 15 detik (median 5) | 65,1 juta | 2,4 juta |
-| Memori pribadi jendela | 22,4 MB | 24,0 MB |
-| Waktu analisis dokumen contoh | – | 0,9–2,5 detik |
-| Waktu pemisahan dokumen contoh | 1,2–3,9 detik (dengan hasil salah) | 1,3–4,3 detik |
+| Sistem | Yang sudah diperiksa |
+|---|---|
+| Windows 11 x64 | Program, jendela, dialog file, Recycle Bin, Word, versi *browser* di Chrome |
+| Linux x86-64 | Program statis di sistem tanpa pustaka apa pun: memisahkan lewat terminal dan lewat jendela *browser*; hasilnya diperiksa dengan Word |
+| Aplikasi web | Bisa dipasang, lalu terbuka dan memisahkan tanpa koneksi (Chrome) |
+| FreeBSD, NetBSD | Kode lolos pemeriksaan kompilator; dipakai lewat versi *browser* |
+
+### B.6 Paket rilis
+
+Setiap *push* membuat semua paket di GitHub Actions lalu mencoba masing-masing seperti pemakai: menghitung halaman, memisahkan, menolak menimpa file, dan membuka halaman jendela (`packaging/smoke.sh`).
+
+| Paket | Dicoba di |
+|---|---|
+| Windows x64, x86 | Windows Server terbaru |
+| Windows ARM64 | Windows 11 ARM64 |
+| macOS (Intel dan Apple Silicon dalam satu program) | macOS terbaru, langsung dari *disk image* |
+| `.deb` | Debian stable dan Ubuntu 24.04 (x86-64), Debian stable (ARM64) |
+| `.rpm` | Fedora dan openSUSE Tumbleweed (x86-64), Fedora (ARM64) |
+| `.pkg.tar.zst` | Arch Linux (x86-64) |
+| `.tar.gz` | Alpine (x86-64 dan ARM64) |
+| Android | Emulator Android 14: aplikasi terbuka dan halaman di dalamnya berjalan |
+
+Rilis hanya dibuat bila semua percobaan di atas lulus.
 
 ---
 
@@ -91,33 +116,16 @@ Kolom "File 1/File 2" berisi jumlah halaman hasil dibanding jumlah yang seharusn
 
 | No | Skenario | Kriteria lulus |
 |---|---|---|
-| 1 | Buka Panduan, tekan *Buat contoh dan coba*, tekan Pisahkan | Dokumen latihan muncul di `Documents\WordSplitter`, Halaman A/B terisi 6/7, hasil 6 dan 6 halaman |
-| 2 | Ganti ke setiap bahasa | Tidak ada teks terpotong, tidak ada kotak kosong pengganti huruf, istilah wajar untuk penutur asli |
-| 3 | Bahasa Arab, Persia, Urdu | Tata letak cermin, rentang halaman terbaca benar, penanda daftar di tepi kanan |
-| 4 | Tema terang dan gelap | Semua kontrol terbaca; *title bar* ikut gelap |
-| 5 | Layar 1366×768 pada 100% | Jendela muat utuh dalam mode ringkas |
-| 6 | Skala tampilan 125% dan 150% | Teks tajam, tidak ada elemen terpotong |
-| 7 | Input halaman salah (`0`, `-3`, `abc`, kosong, A = B, melebihi jumlah halaman) | Pratinjau menampilkan pesan merah; tombol Pisahkan memunculkan dialog yang jelas |
-| 8 | Nama file sudah ada | Dialog *Timpa* / *Pakai nama lain* / *Batal* bekerja sesuai label |
-| 9 | Hapus file asli di drive C: | File asli masuk Recycle Bin |
-| 10 | Tutup jendela saat proses berjalan | Dialog konfirmasi; setelah ditutup tidak ada WINWORD.EXE tersisa |
-| 11 | Folder *read-only* atau dilindungi *Controlled folder access* | Pesan jelas sebelum Word dijalankan |
-| 12 | Komputer tanpa Word | Pesan yang menjelaskan kebutuhan Word |
-| 13 | `build.bat` di mesin bersih | Semua pengujian lulus, `dist\WordSplitter.exe` terbentuk dan berjalan tanpa Python |
-
----
-
-## D. Temuan selama pengembangan versi 2.0
-
-| Temuan | Perbaikan |
-|---|---|
-| Lima cacat akurasi v1.0 pada tabel B.1 | Algoritma potong baru (bagian 6 README), dibuktikan per kasus |
-| Word yang dibunuh saat dokumen terbuka memicu dialog pemulihan "caused a serious error" pada pembukaan berikutnya, sehingga otomasi *hang* | Word hanya membuka salinan kerja bernama unik yang tidak pernah dipakai ulang; *watchdog* menangani dialog yang tetap muncul |
-| File yang dipegang instance Word lain memicu dialog "File In Use" meski `DisplayAlerts` mati | Snapshot ke folder kerja pribadi |
-| Worker yang dibunuh saat Word sedang mulai meninggalkan WINWORD.EXE yatim | Pembatalan dua fase lewat stdin: worker menunggu PID Word diketahui lalu menghentikannya sendiri; penanda batal global agar sesi yang baru mulai pun ikut batal |
-| Menunggu WINWORD.EXE keluar setelah `Quit` memakan 2,6 detik per tugas | Hasil dikirim dulu, penutupan Word ditunggu di latar belakang |
-| *Watchdog* sempat menganggap jendela utama Word yang muncul sebagai dialog | Jendela utama disembunyikan lagi; hanya jendela dialog yang memicu penghentian |
-| Penghapusan paragraf kosong di ujung File 1 ditolak Word bila paragraf itu menutup *field* daftar isi | Paragraf berisi *field* atau gambar tidak dianggap kosong; perapian ujung bersifat kosmetik dan tidak pernah menggagalkan proses |
-| Pola `kondisi and 0 or 2` di tata letak RTL selalu menghasilkan 2 | Diganti ekspresi kondisional eksplisit; tertangkap oleh tangkapan layar bahasa Arab |
-| Tk membalik rentang angka "1-24" di kalimat RTL | Rentang ditulis dengan kata ("من الصفحة 1 إلى 24", "1 تا 24") dan dijaga oleh `test_i18n.py` |
-| `PageSetup` yang di-*assign* utuh lewat COM diam-diam tidak berpengaruh | Properti disalin satu per satu |
+| 1 | Buka Panduan, tekan *Buat contoh dan coba*, tekan Pisahkan | Dokumen latihan muncul di `Documents/WordSplitter`, Halaman A/B terisi 6/7, hasil 6 dan 6 halaman |
+| 2 | Ganti ke setiap bahasa | Tidak ada teks terpotong, istilah wajar untuk penutur asli |
+| 3 | Bahasa Arab, Persia, Urdu | Tata letak cermin, rentang halaman dan `.docx` terbaca benar |
+| 4 | Tema terang dan gelap | Semua kontrol terbaca |
+| 5 | Layar 1366×768 dan layar ponsel 320–480 piksel | Semua kontrol bisa dijangkau tanpa geser ke samping |
+| 6 | Input halaman salah (`0`, `-3`, `abc`, kosong, A = B, melebihi jumlah halaman) | Pesan merah yang jelas, tombol Pisahkan tidak menghasilkan file |
+| 7 | Nama file sudah ada | Dialog *Timpa* / *Pakai nama lain* / *Batal* bekerja sesuai label |
+| 8 | Hapus file asli | File asli masuk Recycle Bin atau Trash |
+| 9 | Tutup jendela | Program berhenti dalam lima detik, tidak ada Word tersisa |
+| 10 | macOS: buka `WordSplitter.app` | Jendela terbuka, dialog file tampil, file asli masuk Trash |
+| 11 | Linux dengan dan tanpa `zenity`/`kdialog` | Dialog file tampil; tanpa keduanya pemilih file *browser* yang tampil |
+| 12 | Aplikasi Android: pilih dokumen, pisahkan, tekan kedua tombol **Unduh** | Pemilih file sistem tampil, kedua hasil tersimpan di tempat yang dipilih, tombol *Back* menutup dialog |
+| 13 | Aplikasi web di iPhone atau iPad: *Tambahkan ke Layar Utama*, lalu buka dalam mode pesawat | Aplikasi terbuka tanpa koneksi dan kedua hasil bisa disimpan ke *Files* |

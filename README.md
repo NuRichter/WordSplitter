@@ -7,10 +7,10 @@
 
 [![Hak Cipta DJKI](https://img.shields.io/badge/Hak%20Cipta-DJKI%20Terdaftar-0A7B3E?style=flat-square)](https://hakcipta.dgip.go.id/legal/c/MDAxNDY0NzM2)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-![Versi](https://img.shields.io/badge/versi-2.0.0-185ABD?style=flat-square)
+![Versi](https://img.shields.io/badge/versi-3.0.0-185ABD?style=flat-square)
 ![Bahasa](https://img.shields.io/badge/bahasa-30-0E7C66?style=flat-square)
 
-Aplikasi *desktop* Windows untuk memisahkan satu dokumen Microsoft Word `.docx` menjadi dua file, tepat di batas halaman yang Anda pilih.
+Aplikasi untuk memisahkan satu dokumen Microsoft Word `.docx` menjadi dua file, tepat di batas halaman yang Anda pilih. Berjalan di Windows, macOS, Linux, Android, iPhone, iPad, dan perangkat lain yang punya *browser*.
 
 Aplikasi ini hanya punya satu fungsi, dan fungsi itu dibuat sebenar dan seaman mungkin. Tidak ada konversi format, tidak ada penyuntingan isi, tidak ada fitur tambahan yang tidak perlu.
 
@@ -26,91 +26,106 @@ Pilih file  →  Hitung halaman  →  Halaman A & Halaman B  →  Pisahkan  → 
 
 ## Daftar isi
 
-1. [Apa yang baru di versi 2.0](#1-apa-yang-baru-di-versi-20)
-2. [Persyaratan sistem](#2-persyaratan-sistem)
+1. [Apa yang baru di versi 3.0](#1-apa-yang-baru-di-versi-30)
+2. [Pilih file untuk perangkat Anda](#2-pilih-file-untuk-perangkat-anda)
 3. [Cara memakai](#3-cara-memakai)
 4. [Simulasi dengan dokumen dummy](#4-simulasi-dengan-dokumen-dummy)
 5. [Di mana tepatnya titik potong?](#5-di-mana-tepatnya-titik-potong)
-6. [Cara kerja di balik layar](#6-cara-kerja-di-balik-layar)
-7. [Jaminan keamanan data](#7-jaminan-keamanan-data)
-8. [Ketahanan terhadap kondisi nyata](#8-ketahanan-terhadap-kondisi-nyata)
-9. [Ringan saat idle, cepat saat bekerja](#9-ringan-saat-idle-cepat-saat-bekerja)
+6. [Dari mana nomor halaman berasal?](#6-dari-mana-nomor-halaman-berasal)
+7. [Cara kerja di balik layar](#7-cara-kerja-di-balik-layar)
+8. [Jaminan keamanan data](#8-jaminan-keamanan-data)
+9. [Ukuran dan kecepatan](#9-ukuran-dan-kecepatan)
 10. [Bahasa dan tema](#10-bahasa-dan-tema)
 
 ---
 
-## 1. Apa yang baru di versi 2.0
+## 1. Apa yang baru di versi 3.0
 
-**Hasil pemisahan yang benar-benar tepat.** Versi 1.0 diuji ulang pada dokumen nyata dan ditemukan beberapa cacat. Semuanya sudah diperbaiki dan dibuktikan dengan pengujian otomatis memakai Microsoft Word sungguhan.
+WordSplitter ditulis ulang seluruhnya dalam **Rust**. Aturan titik potong, tiga langkah pemakaian, dan 30 bahasanya tetap sama. Mesinnya baru.
 
-| Kasus | Versi 1.0 | Versi 2.0 |
+| | Versi 2.0 | Versi 3.0 |
 |---|---|---|
-| Dokumen dengan *page break* manual (`Ctrl+Enter`) | File 1 kelebihan satu halaman kosong di akhir | Jumlah halaman tepat |
-| Dokumen ber-*section* (sampul, halaman romawi, bab, lampiran *landscape*) | File 1 memakai *header*, margin, dan penomoran milik *section* terakhir | Setiap bagian mempertahankan *page setup*, *header*, *footer*, dan gaya penomorannya sendiri |
-| Titik potong tepat di pergantian *section* | File 1 berakhir dengan halaman kosong ber-*section* asing | Bersih, tanpa halaman tambahan |
-| Titik potong di tengah tabel panjang | File 1 kelebihan halaman kosong, baris judul tabel hilang di File 2 | Baris judul yang berulang ikut terbawa ke File 2 |
-| *Track Changes* aktif | Isi File 2 masih tersimpan di File 1 sebagai revisi "terhapus" | Penghapusan nyata, revisi asli milik bagian itu tetap utuh |
-| Titik potong di dalam daftar isi atau daftar pustaka Mendeley/Zotero | Gagal dengan pesan `Cannot edit Range` | Berhasil; *field* yang terpotong diubah menjadi teks biasa dan Anda diberi tahu |
-
-**Antarmuka baru dengan prinsip lama.** Tiga langkah yang sama (dokumen, halaman, hasil), ditambah:
-
-* gambaran visual titik potong yang langsung berubah saat Anda mengetik Halaman A dan B;
-* pilihan folder penyimpanan;
-* **Panduan** di dalam aplikasi yang bisa membuat dokumen latihan dan langsung mensimulasikan pemisahan;
-* **30 bahasa** yang ditulis seperti penutur asli, termasuk tata letak kanan-ke-kiri untuk Arab, Persia, dan Urdu;
-* **2 tema**, terang dan gelap, termasuk *title bar* Windows yang ikut gelap;
-* file asli yang dihapus masuk ke **Recycle Bin**, tidak langsung lenyap.
-
-**Arsitektur baru.** Jendela aplikasi dan pekerjaan Word kini berjalan di dua proses terpisah. Hasilnya, idle hampir tidak memakai CPU, `Cancel` berhenti seketika, dan Word tidak pernah tertinggal di latar belakang. Rinciannya ada di bagian 6, 8, dan 9.
+| Sistem operasi | Windows 10 dan 11 | Windows, macOS, Linux, Android, iPhone, iPad, dan perangkat lain lewat *browser* |
+| Microsoft Word | Wajib terpasang | Tidak wajib. Bila ada di Windows, tetap dipakai untuk menghitung halaman |
+| Ukuran program | 16,4 MB | 1,9 MB |
+| Yang memotong dokumen | Word, lewat otomasi | WordSplitter sendiri, langsung pada isi `.docx` |
+| Waktu memisahkan | 1,3–4,3 detik | sekitar 0,1 detik |
+| Yang dipasang | Python, pywin32, dan Tk di dalam exe | Satu file tanpa dependensi |
 
 ---
 
-## 2. Persyaratan sistem
+## 2. Pilih file untuk perangkat Anda
 
-| Komponen | Persyaratan |
-|---|---|
-| Sistem operasi | Windows 10 atau 11, 64-bit |
-| Microsoft Word | **Wajib.** Word *desktop* 2016, 2019, 2021, 2024, atau Microsoft 365, terpasang dan sudah aktif |
-| Perangkat keras | Apa pun yang mampu menjalankan Word. Diuji dari laptop 1366×768 berskala 100% hingga layar 1080p berskala 125% |
-| Python | Hanya untuk *developer*: 3.11 sampai 3.14. Pengguna `.exe` tidak memerlukan Python |
+Semua file ada di halaman [Releases](https://github.com/NuRichter/WordSplitter/releases/latest). Ganti `3.0.0` di bawah dengan versi yang Anda unduh.
 
-Word versi *web* dan versi Microsoft Store lama tidak menyediakan antarmuka otomasi, jadi tidak dapat dipakai.
+| Perangkat | File | Cara memasang |
+|---|---|---|
+| Windows 10 atau 11, 64-bit | `WordSplitter-3.0.0-windows-x64.exe` | Klik dua kali. Tidak perlu dipasang |
+| Windows 11 pada ARM (Snapdragon, Surface Pro X) | `WordSplitter-3.0.0-windows-arm64.exe` | Klik dua kali. Tidak perlu dipasang |
+| Windows 10, 32-bit | `WordSplitter-3.0.0-windows-x86.exe` | Klik dua kali. Tidak perlu dipasang |
+| macOS 11 atau lebih baru, Intel dan Apple Silicon | `WordSplitter-3.0.0-macos.dmg` | Buka, lalu seret WordSplitter ke folder *Applications* |
+| Debian, Ubuntu, Linux Mint, Pop!_OS, elementary OS, Zorin OS, Raspberry Pi OS 64-bit | `WordSplitter-3.0.0-linux-amd64.deb` atau `-linux-arm64.deb` | `sudo apt install ./WordSplitter-3.0.0-linux-amd64.deb` |
+| Fedora, Red Hat, Rocky Linux, AlmaLinux, openSUSE | `WordSplitter-3.0.0-linux-x86_64.rpm` atau `-linux-aarch64.rpm` | `sudo dnf install ./WordSplitter-3.0.0-linux-x86_64.rpm`, di openSUSE `sudo zypper install` |
+| Arch Linux, Manjaro, EndeavourOS | `WordSplitter-3.0.0-linux-x86_64.pkg.tar.zst` atau `-linux-aarch64.pkg.tar.zst` | `sudo pacman -U ./WordSplitter-3.0.0-linux-x86_64.pkg.tar.zst` |
+| Linux lain: Alpine, Void, NixOS, Gentoo, Slackware, dan seterusnya | `WordSplitter-3.0.0-linux-x86_64.tar.gz` atau `-linux-aarch64.tar.gz` | Ekstrak, lalu jalankan `./WordSplitter` |
+| Android 8 atau lebih baru, juga Chromebook | `WordSplitter-3.0.0-android.apk` | Buka file itu, lalu izinkan pemasangan dari sumber tersebut |
+| iPhone dan iPad | Aplikasi web di https://nurichter.github.io/WordSplitter/ | Buka di Safari, tekan *Bagikan*, lalu *Tambahkan ke Layar Utama* |
+| BSD, Windows lama, dan perangkat lain | `WordSplitter-3.0.0.html` atau aplikasi web di atas | Buka dengan *browser* keluaran 2022 atau lebih baru |
 
-**Mengapa harus Word?** Berkas `.docx` menyimpan aliran teks, bukan halaman. Letak "halaman 10 berakhir" baru diketahui saat Word menata letak dokumen dengan *font*, *printer driver*, dan opsi kompatibilitas di komputer Anda. Menebak dari jumlah paragraf, membaca penanda `lastRenderedPageBreak`, atau memakai LibreOffice menghasilkan halaman yang berbeda dengan yang Anda lihat di Word. Karena itu WordSplitter bertanya langsung kepada Word.
+Paket Linux memasang WordSplitter ke menu aplikasi. Program Linux di dalamnya terhubung statis, jadi satu file berjalan di distribusi apa pun tanpa pustaka tambahan.
+
+Program Windows, macOS, dan Android ini tidak ditandatangani oleh Microsoft, Apple, atau Google. Saat pertama kali dibuka:
+
+* **Windows** mungkin menampilkan *Windows protected your PC*. Tekan *More info*, lalu *Run anyway*.
+* **macOS** menolak membukanya. Buka *System Settings → Privacy & Security*, lalu tekan *Open Anyway*.
+* **Android** meminta izin memasang aplikasi dari *browser* atau pengelola file yang dipakai.
+
+Keaslian setiap file bisa diperiksa dengan `SHA256SUMS.txt` di halaman rilis yang sama.
+
+File `.html` dan aplikasi web adalah aplikasi lengkap sebesar 1 MB. Keduanya bekerja tanpa internet setelah dibuka, dan dokumen Anda tidak pernah meninggalkan perangkat. iPhone dan iPad tidak menjalankan halaman yang tersimpan di perangkat, karena itu di sana dipakai alamat web.
+
+Di Windows, macOS, dan Linux, jendela aplikasi ditampilkan oleh Edge, Chrome, atau *browser* bawaan yang sudah ada. Di Linux, dialog pemilih file memakai `zenity` atau `kdialog`. Bila keduanya tidak ada, pemilih file milik *browser* yang dipakai.
 
 ---
 
 ## 3. Cara memakai
 
-1. Tekan **Pilih file Word…** dan pilih dokumen `.docx`. WordSplitter langsung menghitung halamannya dengan Word (biasanya 1–3 detik).
-2. Isi **Halaman A** dan **Halaman B**. Bilah berwarna di bawahnya langsung menunjukkan halaman mana yang masuk File 1 dan File 2.
+1. Tekan **Pilih file Word…** dan pilih dokumen `.docx`. WordSplitter langsung menghitung halamannya.
+2. Isi **Halaman A** dan **Halaman B**. Bilah berwarna di bawahnya menunjukkan halaman mana yang masuk File 1 dan File 2, lengkap dengan kata-kata pertama File 2.
 3. Beri nama kedua file. Ekstensi `.docx` ditambahkan otomatis. Tekan **Ubah…** bila ingin menyimpan di folder lain.
 4. Centang **Hapus file asli** hanya bila memang diinginkan. Opsi ini mati secara *default*.
 5. Tekan **Pisahkan**. Bila nama file sudah ada, Anda bisa memilih *Timpa* atau *Pakai nama lain*.
 6. Setelah selesai, tekan **Buka folder** untuk langsung melihat kedua file.
 
+Pada versi *browser* dan Android, langkah 3 dan 4 tidak menampilkan folder dan opsi hapus. Kedua hasil disimpan lewat tombol **Unduh**, dan file asli tidak pernah disentuh. Di Android, tombol itu menanyakan tempat menyimpan setiap file. Dokumen juga bisa diseret ke halaman.
+
 Pintasan: `Ctrl+O` memilih file, `Enter` di kolom halaman atau nama memulai pemisahan, `Esc` membatalkan, `F1` membuka Panduan.
 
-Selama proses berjalan, jendela tetap responsif. **Batal** menghentikan proses seketika, kapan pun, termasuk saat Word baru mulai dibuka. Pengecualiannya hanya pada sepersekian detik terakhir saat file hasil sedang disimpan; tahap itu sengaja diselesaikan agar tidak berhenti setengah jalan.
+WordSplitter juga bisa dipakai dari terminal:
+
+```
+WordSplitter dokumen.docx                          menampilkan jumlah halaman
+WordSplitter dokumen.docx 10 11                    memisahkan setelah halaman 10
+WordSplitter dokumen.docx 10 11 "Bab 1" "Bab 2"    memisahkan dengan nama sendiri
+WordSplitter --web WordSplitter.html               membuat versi browser
+```
 
 ---
 
 ## 4. Simulasi dengan dokumen dummy
 
-Folder [`samples/`](samples) berisi tiga dokumen dummy yang mewakili kasus nyata. Anda bisa membukanya di WordSplitter dan mengikuti skenario di bawah. Dokumen pertama juga bisa dibuat dari dalam aplikasi: buka **Panduan** lalu tekan **Buat contoh dan coba**. WordSplitter akan membuat dokumen latihan dalam bahasa antarmuka Anda dan langsung mengisi Halaman A = 6 dan Halaman B = 7.
+Folder [`samples/`](samples) berisi tiga dokumen dummy yang mewakili kasus nyata. Dokumen pertama juga bisa dibuat dari dalam aplikasi: buka **Panduan** lalu tekan **Buat contoh dan coba**. WordSplitter membuat dokumen latihan dalam bahasa antarmuka Anda dan mengisi Halaman A = 6 dan Halaman B = 7.
 
 ![Panduan di dalam aplikasi](docs/screenshot-guide-id.png)
 
 Hasil di bawah diukur dengan Word 16 (Microsoft 365) pada Windows 11. Jumlah halaman dokumen 02 dan 03 bisa sedikit berbeda di komputer dengan *font* atau *printer driver* lain, tetapi perilakunya sama.
 
-### 4.1 `01-dasar-12-halaman.docx` (12 halaman, setiap judul diawali *page break*)
+### 4.1 `01-dasar-12-halaman.docx` (12 halaman, setiap halaman diawali *page break*)
 
 | Halaman A | Halaman B | File 1 | File 2 | Catatan |
 |---|---|---|---|---|
 | 6 | 7 | halaman 1–6 (6 halaman) | halaman 7–12 (6 halaman) | Skenario latihan di Panduan |
 | 6 | 8 | halaman 1–7 (7 halaman) | halaman 8–12 (5 halaman) | Titik tengah jatuh di halaman 7, jadi halaman 7 ikut File 1 |
-
-Setiap halaman dokumen ini menuliskan "Setelah dipisahkan, halaman ini masuk ke File 1/File 2", sehingga hasilnya mudah diperiksa dengan mata.
 
 ### 4.2 `02-skripsi-section-toc-tabel.docx` (19 halaman, berbentuk skripsi)
 
@@ -127,9 +142,9 @@ Struktur: sampul (halaman 1, tanpa nomor) · bagian awal bernomor romawi berisi 
 
 | Halaman A | Halaman B | File 1 | File 2 | Yang diperiksa |
 |---|---|---|---|---|
-| 4 | 5 | halaman 1–4 | halaman 5–8 | Isi File 2 benar-benar hilang dari File 1, bukan disimpan sebagai revisi. Dua revisi asli di halaman 1–4 tetap ada, dan setelan *Track Changes* tetap aktif di kedua file |
+| 4 | 5 | halaman 1–4 | halaman 5–8 | Isi File 2 benar-benar tidak ada di File 1. Dua revisi asli di halaman 1–4 tetap ada |
 
-Semua skenario ini juga dijalankan otomatis oleh `tests/test_worker.py` dan alat laboratorium pengembang, dengan pemeriksaan jumlah halaman, *section*, *header*, orientasi, tabel, dan revisi.
+Tanpa Word, dokumen ini menampilkan peringatan posisi halaman, karena jumlah tanda halaman di dalamnya tidak cocok dengan jumlah halaman yang tercatat. Hasil potongnya tetap sama.
 
 ---
 
@@ -152,125 +167,97 @@ File 2 = halaman_awal_File_2 … halaman terakhir
 
 Bila titik tengah jatuh tepat pada satu halaman (A = 10, B = 12), halaman itu ikut File 1. Urutan A dan B boleh terbalik; 11 dan 10 memberi hasil yang sama dengan 10 dan 11. Angka boleh diketik dengan digit Arab, Persia, Devanagari, atau angka lebar Jepang/Tiongkok.
 
----
-
-## 6. Cara kerja di balik layar
-
-```
-┌──────────────────────────────┐        JSON lewat pipa        ┌──────────────────────────────┐
-│  Jendela (proses GUI)        │ ───── permintaan / batal ───▶ │  Worker (proses singkat)     │
-│  Tk saja · tanpa COM · idle  │ ◀──── kemajuan / hasil ────── │  pywin32 · COM · watchdog    │
-│  hampir 0 CPU                │                               │  hidup hanya selama 1 tugas  │
-└──────────────────────────────┘                               └──────────────┬───────────────┘
-                                                                              │ Job Object
-                                                                              ▼ kill-on-close
-                                                               ┌──────────────────────────────┐
-                                                               │  Microsoft Word tersembunyi  │
-                                                               │  hanya membuka salinan kerja │
-                                                               └──────────────────────────────┘
-```
-
-**Satu exe, dua peran.** `WordSplitter.exe` membuka jendela. Untuk setiap analisis atau pemisahan, exe yang sama dijalankan lagi sebagai *worker* dengan `--worker`. Worker memakai ulang folder ekstraksi milik jendela, jadi tidak ada ekstraksi ulang. Worker bekerja, melaporkan hasil, lalu keluar. Jendela tidak pernah memuat pywin32, COM, atau Word.
-
-**Alur satu kali pemisahan:**
-
-1. Dokumen diperiksa tanpa Word: bisa dibaca, berupa paket `.docx` yang sehat, tidak terenkripsi, dan belum berubah sejak dianalisis (sidik jari ukuran + waktu ubah).
-2. Dokumen disalin byte-demi-byte ke folder kerja pribadi dengan nama unik. **Word hanya membuka salinan ini**, tidak pernah file Anda. File asli tidak terkunci, tidak masuk daftar *Recent*, dan tidak ikut sistem pemulihan Word.
-3. Satu sesi Word melakukan semuanya: menghitung halaman, mencari posisi karakter awal halaman tujuan (`GoTo`), membentuk File 1 dari dokumen yang sudah terbuka, membentuk File 2 dari pembukaan kedua, lalu membuka ulang kedua hasil untuk memastikan Word sendiri bisa membacanya.
-4. Hasil dipindahkan ke folder tujuan secara transaksional (lihat bagian 7).
-
-**Cara memotong.** Dokumen tidak pernah dibangun ulang dari teks. Setiap hasil adalah salinan utuh yang hanya kehilangan satu rentang isi, sehingga *styles*, *theme*, penomoran, tabel, gambar, *hyperlink*, *bookmark*, catatan kaki, dan *metadata* dipertahankan oleh Word sendiri. Sebelum memotong, WordSplitter:
-
-* mematikan sementara *Track Changes* agar penghapusan nyata, lalu mengembalikan setelannya;
-* membuka kunci *restrict editing* tanpa kata sandi, lalu memasangnya kembali;
-* menyalin *page setup*, *header*, *footer*, dan penomoran *section* yang tersisa ke *section* terakhir, karena di Word tanda paragraf terakhir yang menentukan format *section* terakhir;
-* membuat *header* yang diwarisi dari *section* sebelumnya menjadi milik sendiri sebelum *section* sebelumnya dibuang;
-* memindahkan titik potong ke awal baris bila halaman dimulai di tengah baris tabel, dan mempertahankan baris judul tabel yang berulang;
-* membuang sisa *page break*, *section break*, atau *column break* di ujung File 1 yang menyebabkan halaman kosong;
-* bila Word menolak memotong di tengah *field* (daftar isi, daftar pustaka Zotero/Mendeley) atau *content control* terkunci, *field* itu diubah menjadi teks biasa dan Anda diberi peringatan.
+Bila sebuah halaman dimulai di tengah baris tabel, seluruh baris itu ikut File 2 dan Anda diberi tahu.
 
 ---
 
-## 7. Jaminan keamanan data
+## 6. Dari mana nomor halaman berasal?
 
-```
-File asli  (hanya dibaca untuk disalin, tidak pernah dibuka Word)
-   ↓
-Salinan kerja dengan nama unik  →  Word menghitung dan memotong
-   ↓
-File 1 & File 2 sementara  →  dibuka ulang oleh Word  →  diperiksa sebagai paket .docx
-   ↓
-Commit transaksional ke folder tujuan
-   ↓
-File asli ke Recycle Bin (hanya bila diminta dan semua langkah di atas berhasil)
-```
+Berkas `.docx` menyimpan aliran teks, bukan halaman. Letak "halaman 10 berakhir" ditentukan oleh Word saat menata dokumen dengan *font* dan *printer driver* yang ada. Karena itu WordSplitter memakai dua sumber, keduanya berasal dari Word:
 
-* Bila file tujuan sudah ada dan Anda memilih *Timpa*, file lama disisihkan dulu. Bila penyimpanan gagal di tengah jalan, file lama dikembalikan persis seperti semula.
-* File hasil ditulis ke nama sementara, di-*flush* ke disk, baru diganti nama secara atomik. Karena disalin, bukan dipindahkan, file baru mewarisi izin folder tujuan.
-* Hasil dianggap gagal bila kedua file masih memuat seluruh dokumen. Bila jumlah halaman hasil berbeda dari yang diharapkan, Anda diberi tahu.
-* Bila proses dibatalkan atau gagal, folder kerja dan semua file sementara dibersihkan. Folder kerja yang tertinggal karena listrik padam dibersihkan otomatis pada pemakaian berikutnya.
-* "Hapus file asli" memindahkan file ke **Recycle Bin** bila drive-nya punya Recycle Bin. Di drive jaringan atau USB, file dihapus permanen, dan hal ini disebutkan di dialog konfirmasi.
-* Ruang disk diperiksa sebelum mulai, baik di folder kerja maupun di folder tujuan.
-
----
-
-## 8. Ketahanan terhadap kondisi nyata
-
-| Kondisi | Yang terjadi |
-|---|---|
-| Dokumen sedang terbuka dan sedang diedit di Word milik Anda | Tetap bisa diproses. WordSplitter membaca versi yang terakhir disimpan |
-| Word menampilkan dialog yang menunggu jawaban (misalnya "File In Use", pemulihan dokumen, aktivasi) | *Watchdog* mendeteksi jendela dialog pada instance Word milik WordSplitter dalam ±1,4 detik, menutup Word itu, lalu menampilkan judul dialog dalam pesan yang jelas. Tidak ada lagi aplikasi yang "hang" |
-| Word sibuk dan menolak panggilan (`RPC_E_CALL_REJECTED`) | Panggilan diulang otomatis hingga 2 menit |
-| Cache `gen_py` pywin32 rusak di komputer pengguna | Tidak berpengaruh, karena semua panggilan memakai *late binding* |
-| Pengguna menekan **Batal**, bahkan saat Word baru mulai | Word dihentikan dalam waktu kurang dari satu detik (terukur 0,04 detik di tengah pemisahan, 0,5 detik saat Word baru mulai), semua file sementara dibersihkan |
-| Jendela WordSplitter ditutup paksa lewat Task Manager atau komputer *crash* | Pipa ke worker tertutup, worker menghentikan Word-nya sendiri. Word juga terikat *Job Object* sehingga ikut mati bila worker mati |
-| Worker sendiri mogok | Jendela menampilkan pesan yang jelas, file asli tidak tersentuh |
-| Dokumen berkata sandi atau `.doc` lama yang diganti ekstensinya | Dikenali dari tanda tangan berkas sebelum Word dibuka |
-| Dokumen rusak | Dikenali dari pemeriksaan paket ZIP dan CRC, atau ditolak Word dengan pesan yang jelas |
-| Dokumen berubah setelah dianalisis | Dianalisis ulang otomatis, Anda diminta memastikan Halaman A dan B |
-| Folder tujuan tidak bisa ditulis, termasuk karena *Controlled folder access* | Dicek sebelum mulai, dengan saran tindakan |
-| Path terlalu panjang untuk Word | Word hanya membuka salinan kerja ber-path pendek; nama tujuan dibatasi agar tetap bisa dibuka Word |
-| Opsi Word milik Anda | Opsi yang diubah selama otomasi dikembalikan sebelum Word ditutup; *Normal.dotm* tidak pernah disimpan |
-| Layar kecil (1366×768 pada 100%) | Mode ringkas otomatis agar seluruh jendela tetap terlihat |
-
----
-
-## 9. Ringan saat idle, cepat saat bekerja
-
-Diukur pada Windows 11, Python 3.14, setelah jendela tenang 6 detik. CPU diukur dengan `QueryProcessCycleTime` (median 5 kali), memori dengan *private bytes*.
-
-| Kondisi idle | v1.0 | v2.0 |
+| Keadaan | Sumber | Ketepatan |
 |---|---|---|
-| Siklus CPU per 15 detik | 65,1 juta | **2,4 juta** (setara jendela Tk kosong, ±27× lebih hemat) |
-| *Timer* yang berjalan | polling 10× per detik | **tidak ada** |
-| Memori pribadi proses jendela | 22,4 MB | 24,0 MB |
-| Setelah satu kali pemisahan | pywin32 dan COM tetap termuat di proses jendela | proses jendela tetap bersih; worker sudah keluar |
-| Instance Word di latar belakang | ditutup setelah tugas | ditutup setelah tugas, dijamin oleh Job Object |
+| Windows dengan Word 2016 atau lebih baru | WordSplitter meminta Word menata salinan dokumen dan menandai awal setiap halaman | Sama dengan yang Anda lihat di Word |
+| macOS, Linux, Android, *browser*, atau Windows tanpa Word | Tanda halaman yang ditulis Word ke dalam file setiap kali dokumen disimpan | Sesuai dengan tampilan Word saat file terakhir disimpan |
 
-Pada build `.exe` *onefile*, ada satu proses *bootloader* kecil tambahan dari PyInstaller (total memori pribadi sekitar 27 MB).
+Word tidak menulis tanda untuk halaman yang diawali paragraf kosong. Letak halaman seperti itu diperkirakan dari jarak antartanda dan jumlah halaman yang dicatat Word. Bila tanda dan jumlah halaman tidak cocok, aplikasi menampilkan peringatan berwarna agar Anda memeriksa kata-kata pertama File 2 di pratinjau.
 
-Saat bekerja, waktu yang dirasakan dipangkas dengan beberapa cara:
+Pada 102 dokumen buatan Word yang diperiksa tanpa bantuan Word, 72 cocok di setiap halaman. Tiga puluh sisanya, kebanyakan berisi tabel dengan sel yang digabung, semuanya disertai peringatan itu.
 
-* Hasil dikirim ke jendela segera setelah file tersimpan. Penutupan Word, yang butuh sekitar 2,6 detik, berlangsung di latar belakang.
-* File 1 dibentuk langsung dari dokumen yang sudah terbuka untuk analisis, sehingga satu kali pembukaan dan penataan letak bisa dihemat.
-* Pemeriksaan ulang hasil hanya membuka file, tidak menata letak ulang seluruh dokumen.
+Bila dokumen disunting dengan aplikasi selain Word, buka dan simpan sekali di Word agar tandanya diperbarui.
 
-Pada dokumen contoh, analisis memakan 0,9–2,5 detik dan pemisahan 1,3–4,3 detik.
+---
+
+## 7. Cara kerja di balik layar
+
+```
+┌────────────────────────────┐          ┌────────────────────────────┐
+│  web/   tampilan           │          │  app/   program desktop    │
+│  HTML, CSS, JavaScript     │ ◀──────▶ │  file, dialog, dan Word    │
+└─────────────┬──────────────┘  lokal   └─────────────┬──────────────┘
+              │ WebAssembly                           │ Rust
+              ▼                                       ▼
+┌────────────────────────────────────────────────────────────────────┐
+│  core/   mesin pemotong, sama persis di semua sistem operasi       │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+Satu mesin dan satu tampilan dipakai di semua sistem. Pada versi *browser*, mesin berjalan di dalam halaman sebagai WebAssembly. Pada versi desktop, program kecil melayani halaman yang sama hanya untuk komputer itu sendiri (`127.0.0.1`, dengan alamat acak yang berganti setiap kali dibuka), lalu berhenti sendiri lima detik setelah jendela ditutup.
+
+**Cara memotong.** Dokumen tidak pernah dibangun ulang. File 1 adalah byte asli sebelum titik potong, File 2 adalah byte asli sesudahnya. *Styles*, *theme*, penomoran, tabel, gambar, *hyperlink*, catatan kaki, dan revisi ikut apa adanya. Yang disesuaikan hanya yang perlu:
+
+* *header* dan *footer* yang diwarisi dari *section* sebelumnya disalin ke File 2, dan setiap *section* mempertahankan ukuran halaman, orientasi, dan gaya nomornya;
+* baris judul tabel yang berulang ikut dibawa ke File 2;
+* *page break* di ujung File 1 dibuang agar tidak ada halaman kosong;
+* *field* yang terpotong, misalnya daftar isi atau daftar pustaka Zotero/Mendeley, diubah menjadi teks biasa dan Anda diberi tahu;
+* *bookmark* yang melintasi titik potong ditutup di File 1 dan dibuka kembali di File 2, sedangkan komentar ikut ke File 2;
+* gambar dan lampiran yang hanya dipakai bagian lain tidak ikut disimpan.
+
+Setelah dipotong, teks File 1 ditambah File 2 dibandingkan dengan teks dokumen asli. Bila ada satu huruf yang berbeda, tidak ada file yang disimpan.
+
+---
+
+## 8. Jaminan keamanan data
+
+* File asli hanya dibaca. Word, bila dipakai, hanya membuka salinan di folder kerja pribadi.
+* Kedua hasil dibuat dan diperiksa di memori sebelum satu byte pun ditulis ke folder tujuan.
+* Kedua file disimpan bersama atau tidak sama sekali. Bila penyimpanan gagal di tengah jalan, file lama yang akan ditimpa dikembalikan persis seperti semula.
+* Dokumen yang berubah setelah dihitung akan dihitung ulang, dan Anda diminta memastikan Halaman A dan B.
+* "Hapus file asli" memindahkan file ke Recycle Bin atau Trash. Di drive Windows yang tidak memilikinya, file dihapus permanen, dan hal ini disebutkan di dialog konfirmasi.
+* Word yang menampilkan pertanyaan atau macet dihentikan otomatis, lalu posisi halaman yang tersimpan di file dipakai sebagai gantinya. Word milik WordSplitter ikut mati bila WordSplitter dimatikan paksa. Word yang sedang Anda pakai tidak disentuh.
+* Versi *browser* dilarang membuka koneksi ke alamat lain oleh aturan keamanan di dalam file itu sendiri.
+
+---
+
+## 9. Ukuran dan kecepatan
+
+Diukur pada Windows 11 dengan dokumen di folder `samples/`.
+
+| | Versi 2.0 | Versi 3.0 desktop | Versi 3.0 *browser* |
+|---|---|---|---|
+| Ukuran | 16,4 MB | 1,9 MB | 1,0 MB |
+| Menghitung halaman | 0,9–2,5 detik | 1,4–3,3 detik dengan Word | kurang dari 0,01 detik |
+| Memisahkan | 1,3–4,3 detik | 0,1 detik | kurang dari 0,03 detik |
+| CPU saat idle (15 detik) | 2,4 juta siklus | 0 siklus | – |
+| Memori proses saat idle | 24 MB | 2,5 MB | – |
+
+Angka memori versi 3.0 adalah milik program WordSplitter saja. Jendelanya digambar oleh Edge atau Chrome, yang memakai tambahan sekitar 190 MB selama jendela terbuka, setara dengan satu tab *browser*.
+
+Dokumen 348 halaman dipotong dengan tepat menjadi 174 dan 174 halaman, dalam 0,1 detik di *browser*.
 
 ---
 
 ## 10. Bahasa dan tema
 
-Antarmuka tersedia dalam 30 bahasa. Bahasa awal mengikuti bahasa tampilan Windows, dan bisa diganti kapan saja dari menu di kanan atas. Teks ditulis seperti penutur asli, dengan istilah yang sama dengan Windows dan Office di bahasa tersebut.
+Antarmuka tersedia dalam 30 bahasa. Bahasa awal mengikuti bahasa sistem, dan bisa diganti kapan saja dari menu di kanan atas.
 
 English · Bahasa Indonesia · Bahasa Melayu · Basa Jawa · Deutsch · Español · Filipino · Français · Italiano · Kiswahili · Nederlands · Polski · Português (Brasil) · Tiếng Việt · Türkçe · Русский · Українська · العربية · فارسی · اردو · हिन्दी · मराठी · বাংলা · தமிழ் · తెలుగు · ไทย · 简体中文 · 繁體中文 · 日本語 · 한국어
 
-* Setiap bahasa memakai *font* antarmuka Windows yang paling cocok untuk aksaranya: Segoe UI, Nirmala UI, Leelawadee UI, Microsoft YaHei UI, Microsoft JhengHei UI, Yu Gothic UI, atau Malgun Gothic.
-* Arab, Persia, dan Urdu memakai tata letak cermin kanan-ke-kiri. Kalimatnya disusun agar tetap terbaca benar di mesin teks Tk, misalnya rentang halaman ditulis "من الصفحة 1 إلى 24", bukan "1-24".
+* Arab, Persia, dan Urdu memakai tata letak cermin kanan-ke-kiri.
 * Satuan ukuran dan tanda desimal mengikuti bahasa, misalnya `1,50 Mo` dalam bahasa Prancis.
 * Dokumen latihan di Panduan dibuat dalam bahasa yang sedang dipakai, termasuk arah teks kanan-ke-kiri.
 
-Tema **Terang** dan **Gelap** tersedia. Pilihan awal mengikuti setelan Windows. Pilihan bahasa dan tema disimpan di `%LOCALAPPDATA%\WordSplitter\settings.json`.
+Tema **Terang** dan **Gelap** tersedia. Pilihan awal mengikuti setelan sistem. Pilihan bahasa dan tema diingat untuk pemakaian berikutnya.
 
 ---
 
