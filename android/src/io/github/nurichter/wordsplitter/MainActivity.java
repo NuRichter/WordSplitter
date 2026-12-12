@@ -121,9 +121,12 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         String close = "(() => { const d = document.getElementById('dialog');"
                 + " if (d && d.open) { d.close(); return true; } return false; })()";
-        web.evaluateJavascript(close, closed -> {
-            if (!"true".equals(closed)) {
-                finish();
+        web.evaluateJavascript(close, new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String closed) {
+                if (!"true".equals(closed)) {
+                    finish();
+                }
             }
         });
     }
