@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Nothing may leave this page: no address but its own can be contacted. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>WordSplitter</title>
+<link rel="icon" href="data:image/png;base64,{{icon}}">
+<style>{{style}}</style>
+</head>
+<body>
+<header>
+  <div class="name">
+    <h1>WordSplitter</h1>
+    <p data-t="app.tagline"></p>
+  </div>
+  <div class="tools">
+    <button id="guide" type="button" data-t="header.guide"></button>
+    <select id="language" aria-label="Language"></select>
+    <button id="theme" type="button" class="icon"></button>
+  </div>
+</header>
+
+<form id="form" autocomplete="off">
+  <section>
+    <h2 data-t="section.source"></h2>
+    <div class="row">
+      <button id="select" type="button" data-t="btn.select"></button>
+      <strong id="file" dir="auto"></strong>
+      <input id="picker" type="file" hidden accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    </div>
+    <p id="about" class="muted" hidden></p>
+  </section>
+
+  <section>
+    <h2 data-t="section.pages"></h2>
+    <div class="row">
+      <div class="pair">
+        <label for="a" data-t="label.page_a"></label>
+        <input id="a" inputmode="numeric" maxlength="9">
+      </div>
+      <div class="pair">
+        <label for="b" data-t="label.page_b"></label>
+        <input id="b" inputmode="numeric" maxlength="9">
+      </div>
+    </div>
+    <div id="bar" aria-hidden="true"><i></i><i></i></div>
+    <div id="parts" hidden>
+      <p class="one"></p>
+      <p class="two"><span></span> <q dir="auto"></q></p>
+    </div>
+    <p id="page-note" class="muted" aria-live="polite"></p>
+    <p class="muted" data-t="hint.pages"></p>
+  </section>
+
+  <section>
+    <h2 data-t="section.output"></h2>
+    <div class="field">
+      <label for="one" data-t="label.name1"></label>
+      <input id="one" dir="auto" maxlength="200"><span class="muted" dir="ltr">.docx</span>
+    </div>
+    <div class="field">
+      <label for="two" data-t="label.name2"></label>
+      <input id="two" dir="auto" maxlength="200"><span class="muted" dir="ltr">.docx</span>
+    </div>
+    <p id="name-note" class="danger" aria-live="polite" hidden></p>
+    <div class="native">
+      <div class="field">
+        <span data-t="label.save_to"></span>
+        <bdi id="folder" dir="ltr">–</bdi>
+        <button id="change" type="button" data-t="btn.change"></button>
+      </div>
+      <label class="check"><input id="delete" type="checkbox"> <span data-t="label.delete_original"></span></label>
+    </div>
+  </section>
+
+  <footer>
+    <p id="status" role="status"></p>
+    <button id="cancel" type="button" data-t="btn.cancel" hidden></button>
+    <button id="split" class="primary" data-t="btn.split"></button>
+  </footer>
+</form>
+
+<dialog id="dialog"></dialog>
+<noscript>WordSplitter needs JavaScript. It runs on this device only.</noscript>
+<script>{{script}}</script>
+</body>
+</html>

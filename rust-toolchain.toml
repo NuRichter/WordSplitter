@@ -1,0 +1,4 @@
+# The interface embeds the core as WebAssembly, so every build needs this target.
+[toolchain]
+channel = "stable"
+targets = ["wasm32-unknown-unknown"]

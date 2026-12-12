@@ -1,0 +1,19 @@
+[package]
+name = "wordsplitter-core"
+description = "Splits a .docx at a page boundary. Pure Rust, no operating system calls."
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+# rlib for the desktop program, cdylib for the browser.
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+serde_json.workspace = true
+# Version 9 needs wasm-bindgen, which would not fit the plain WebAssembly module.
+zip = { version = "8", default-features = false, features = ["deflate-flate2"] }
+# The compressor behind zip, in its pure Rust version.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }

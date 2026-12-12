@@ -1,16 +1,9 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-
 # Build output
+target/
 build/
 dist/
-*.spec
 
 # Downloaded releases and local scratch
 releases/
 *.log
 ~$*.docx
-~wordsplitter-*

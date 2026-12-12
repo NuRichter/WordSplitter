@@ -1,0 +1,11 @@
+# Linux programs are linked completely, so one file runs on every distribution.
+# rust-lld comes with Rust: this also works on a Windows or macOS computer.
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"
+
+[target.aarch64-unknown-linux-musl]
+linker = "rust-lld"
+
+# Without this the program needs the Visual C++ runtime to be installed.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
