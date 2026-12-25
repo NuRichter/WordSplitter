@@ -90,7 +90,7 @@ pub fn part_names(file: &[u8]) -> Vec<String> {
     ZipArchive::new(Cursor::new(file))
         .unwrap()
         .file_names()
-        .map(String::from)
+        .map(|name| name.unwrap().into_owned())
         .collect()
 }
 
