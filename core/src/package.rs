@@ -303,7 +303,7 @@ fn write(
     let options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
     for i in 0..archive.len() {
         let entry = archive.by_index_raw(i).map_err(corrupt)?;
-        let name = entry.name().to_string();
+        let name = entry.name().map_err(corrupt)?.to_string();
         if gone.contains(&name) {
             continue;
         }
